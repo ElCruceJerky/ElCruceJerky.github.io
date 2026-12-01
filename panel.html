@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Reparto Jerky</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8e1b1b">
+<link rel="manifest" href="manifest-panel.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-admin-192.png">
+<link rel="apple-touch-icon" href="icono-admin-180.png">
+<meta name="apple-mobile-web-app-title" content="Reparto">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root{--cyan:#1bb3e3;--cyan-d:#0e8fb8;--navy:#0f2a44;--ink:#16212c;--muted:#5d6b78;--bg:#f4f7f9;--card:#fff;--line:#e1e7ec;--ok:#1f9d55;--okbg:#e7f6ee;--warn:#c0392b;--warnbg:#fdecea;--amber:#a86400;--amberbg:#fff4e0;--r:14px}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{background:linear-gradient(120deg,#6e1016,#c0392b);color:#fff;padding:16px}
+  header .in,.wrap{max-width:720px;margin:0 auto}
+  header h1{margin:0;font-size:19px}
+  header p{margin:2px 0 0;color:#f6d2cd;font-size:13px}
+  .wrap{padding:0 16px 60px}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:24px 0 10px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;-webkit-overflow-scrolling:touch}
+  .chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-weight:600;cursor:pointer;color:var(--ink);font-size:14px}
+  .chip.sel{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chip .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--cyan);color:#fff;font-size:12px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .kpi small{display:block;color:var(--muted);font-size:12px}
+  .kpi b{font-size:18px}
+  @media (max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+  .pick{display:grid;grid-template-columns:1fr auto;padding:4px 14px}
+  .pick div{padding:7px 0;border-top:1px solid var(--line)}
+  .pick div:nth-child(-n+2){border-top:0}
+  .pick .q{text-align:right;font-weight:700}
+  .zona{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 8px}
+  .zona h3{margin:0;font-size:17px}
+  .zona span{color:var(--muted);font-size:13px}
+  .ped{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+  .ped.done{opacity:.55}
+  .ped.cancel{opacity:.4;text-decoration:line-through}
+  .ped .top{display:flex;justify-content:space-between;gap:8px}
+  .ped .who{font-weight:700;font-size:16px}
+  .ped .meta{color:var(--muted);font-size:13px}
+  .ped .items{margin:8px 0;font-size:14px}
+  .ped .nota{background:var(--amberbg);color:var(--amber);border-radius:8px;padding:6px 10px;font-size:13px;margin-bottom:8px}
+  .ped .tot{font-weight:700;font-size:16px;text-align:right;white-space:nowrap}
+  .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .a{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+  .a.on{background:var(--okbg);border-color:#a7dcbf;color:var(--ok)}
+  .a.off-pay{background:var(--warnbg);border-color:#f3c1bb;color:var(--warn)}
+  .a.wa{background:#25d366;border-color:#25d366;color:#fff}
+  .a.x{color:var(--muted);margin-left:auto}
+  .a:disabled{opacity:.5}
+  .empty{color:var(--muted);text-align:center;padding:30px 0}
+  textarea{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:14px}
+  .btn{border:0;border-radius:12px;background:var(--cyan);color:#fff;font:inherit;font-weight:700;padding:12px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+  table.st{width:100%;border-collapse:collapse;font-size:14px}
+  table.st th{text-align:right;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 12px 6px}
+  table.st th:first-child,table.st td:first-child{text-align:left}
+  table.st td{text-align:right;padding:9px 12px;border-top:1px solid var(--line)}
+  table.st td b{font-size:16px}
+  .lv{display:inline-block;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700}
+  .lv.ok{background:var(--okbg);color:var(--ok)} .lv.bajo{background:var(--amberbg);color:var(--amber)} .lv.agotado{background:var(--warnbg);color:var(--warn)}
+  .alerta{border-radius:12px;padding:10px 14px;margin-top:12px;font-weight:600;font-size:14px}
+  .alerta.bajo{background:var(--amberbg);color:var(--amber)} .alerta.agotado{background:var(--warnbg);color:var(--warn)} .alerta.info{background:#e8f6fc;color:#0b5f7c}
+  .compra{padding:12px 14px}
+  .compra .hint{margin:0 0 10px;color:var(--muted);font-size:13px}
+  .crow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+  .crow:first-child{border-top:0}
+  .crow label{font-weight:600;font-size:14px}
+  .crow label small{font-weight:400;color:var(--muted)}
+  .crow input{width:92px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;text-align:right}
+  .compra .btn{width:100%;margin-top:10px}
+  .gate{max-width:360px;margin:60px auto;text-align:center}
+  .gate input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;margin:12px 0}
+  .err{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;margin-top:12px}
+  .hidden{display:none!important}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="tienda">Reparto</h1><p>Panel de pedidos y entregas</p></div></header>
+
+<div class="wrap">
+  <div id="gate" class="gate hidden">
+    <b>Clave de admin</b>
+    <input id="key" type="password" placeholder="La encontrás en la pestaña Config">
+    <button class="btn" onclick="login($('key').value.trim())">Entrar</button>
+    <div id="gateErr" class="err hidden"></div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div id="alertas"></div>
+    <div class="chips" id="chips"></div>
+    <div class="kpis" id="kpis"></div>
+
+    <h2>Qué cargar en el auto</h2>
+    <div class="card pick" id="pick"></div>
+
+    <div id="lista"></div>
+
+    <h2>Mensaje para difundir (estado / grupos)</h2>
+    <textarea id="difusion"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <button class="btn" onclick="copy($('difusion').value)">Copiar mensaje</button>
+      <a class="btn ghost" id="linkForm" target="_blank" rel="noopener">+ Cargar un pedido a mano</a>
+      <button class="btn ghost" onclick="load()">↻ Actualizar</button>
+    </div>
+
+    <h2>Stock</h2>
+    <div class="card" id="stock"></div>
+
+    <h2>Cargar compra de mercadería</h2>
+    <div class="card compra">
+      <p class="hint">Cuando te llega mercadería, cargá cuántos paquetes de cada sabor entraron. El stock de la página se actualiza al instante.</p>
+      <div id="compraForm"></div>
+      <div class="crow"><label for="compraCosto">Costo por paquete <small>(vacío = el de la planilla)</small></label><input id="compraCosto" type="number" inputmode="numeric" placeholder="6000"></div>
+      <button class="btn" id="compraBtn" onclick="cargarCompra()">Cargar compra</button>
+    </div>
+
+    <h2>Acumulado (todos los pedidos)</h2>
+    <div class="kpis" id="totales"></div>
+    <div id="deudores"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbxDNEIrifbWLnba-TMXHXFtVK2hcSRy7zbLUMaWXJAdwqeP8qHZj3tEF6TOw1vMx3FkEQ/exec';
+var DEMO = location.protocol === 'file:' || /[?&]demo\b/.test(location.search);
+var $ = function(id){ return document.getElementById(id); };
+var money = function(n){ return '$' + Math.round(n).toLocaleString('es-AR'); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+function store(k, v){ try{ if (v === undefined) return localStorage.getItem('jerkyadm_' + k); localStorage.setItem('jerkyadm_' + k, v); }catch(e){ return null; } }
+
+/* ---------- datos de prueba fuera de Google ---------- */
+var DEMO_DATA = {
+  tienda:'El Cruce Jerky · Pedidos', url:'https://script.google.com/macros/s/XXXX/exec', alias:'elcruce.charqui', hoy:'2026-11-30',
+  fechas:[{iso:'2026-12-01',label:'Martes 1/12'},{iso:'2026-12-03',label:'Jueves 3/12'},{iso:'2026-12-08',label:'Martes 8/12'},{iso:'2026-12-10',label:'Jueves 10/12'}],
+  zonas:[{nombre:'Club Newman'},{nombre:'Barrio Santa Bárbara'},{nombre:'Talar del Lago'},{nombre:'Laguna del Sol'}],
+  controlStock:true,
+  productos:[{id:'J75-TRA',linea:'Jerky 75 g',sabor:'Tradicional',comprado:20,vendido:13,stock:7,dias:9,nivel:'ok',activo:true},{id:'J75-AHU',linea:'Jerky 75 g',sabor:'Ahumado',comprado:20,vendido:18,stock:2,dias:2,nivel:'bajo',activo:true},{id:'J75-PIC',linea:'Jerky 75 g',sabor:'Picante',comprado:15,vendido:6,stock:9,dias:15,nivel:'ok',activo:true},{id:'J75-CHI',linea:'Jerky 75 g',sabor:'Chimi',comprado:5,vendido:5,stock:0,dias:0,nivel:'agotado',activo:true},{id:'J75-NAT',linea:'Jerky 75 g',sabor:'Nativo Americano',comprado:10,vendido:2,stock:8,dias:null,nivel:'ok',activo:true}],
+  pedidos:[
+    {id:'P0001',entrega:'2026-12-01',zona:'Club Newman',cliente:'Juan Pérez',telefono:'11 2345 6789',direccion:'Cancha 2',detalle:'2x Jerky 75 g Ahumado, 1x Jerky 75 g Picante',items:[{id:'J75-AHU',qty:2},{id:'J75-PIC',qty:1}],unidades:3,total:21000,ganancia:6000,pago:'Transferencia',pagado:true,entregado:false,estado:'Pendiente',notas:''},
+    {id:'P0002',entrega:'2026-12-01',zona:'Club Newman',cliente:'Martín Gómez',telefono:'1198765432',direccion:'Buffet',detalle:'1x Jerky 75 g Tradicional',items:[{id:'J75-TRA',qty:1}],unidades:1,total:7500,ganancia:2500,pago:'Efectivo',pagado:false,entregado:false,estado:'Pendiente',notas:'Llega 19hs'},
+    {id:'P0003',entrega:'2026-12-01',zona:'Barrio Santa Bárbara',cliente:'Sofía Ruiz',telefono:'1155556666',direccion:'Lote 214',detalle:'4x Jerky 75 g Ahumado',items:[{id:'J75-AHU',qty:4}],unidades:4,total:28000,ganancia:8000,pago:'Transferencia',pagado:false,entregado:false,estado:'Pendiente',notas:''},
+    {id:'P0004',entrega:'2026-12-03',zona:'Talar del Lago',cliente:'Pedro Díaz',telefono:'1144443333',direccion:'Lote 88',detalle:'1x Jerky 75 g Picante',items:[{id:'J75-PIC',qty:1}],unidades:1,total:7500,ganancia:2500,pago:'Transferencia',pagado:true,entregado:false,estado:'Pendiente',notas:''},
+    {id:'P0005',entrega:'2026-11-26',zona:'Laguna del Sol',cliente:'Ana López',telefono:'1122221111',direccion:'Lote 5',detalle:'2x Jerky 75 g Tradicional',items:[{id:'J75-TRA',qty:2}],unidades:2,total:15000,ganancia:5000,pago:'Efectivo',pagado:false,entregado:true,estado:'Entregado',notas:''}
+  ]
+};
+
+var KEY = null, D = null, FECHA = null;
+
+function api(fn){
+  var args = [].slice.call(arguments, 1);
+  if (DEMO) return new Promise(function(res){ setTimeout(function(){
+    if (fn === 'adminGetData') return res(JSON.parse(JSON.stringify(DEMO_DATA)));
+    if (fn === 'adminUpdate') return res(true);
+    if (fn === 'adminRegistrarCompra') return res(1);
+  }, 250); });
+  return fetch(API, {method:'POST', body:JSON.stringify({fn:fn, args:args}), headers:{'Content-Type':'text/plain;charset=utf-8'}, credentials:'omit', redirect:'follow'})
+    .then(function(r){ if (!r.ok) throw new Error('No hay conexión (' + r.status + ')'); return r.json(); })
+    .then(function(j){ if (!j.ok) throw new Error(j.error || 'Error'); return j.data; })
+    .catch(function(e){ throw (e && e.message === 'Failed to fetch') ? new Error('No hay conexión. Revisá tu internet.') : e; });
+}
+
+// clave: del link (#clave=… o ?admin=…), o guardada en este celular, o la pide una vez
+(function start(){
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
+  if (DEMO) return login('demo');
+  var m = (location.hash + '&' + location.search).match(/(?:clave|admin)=([\w-]+)/);
+  if (m && history.replaceState) history.replaceState(null, '', location.pathname); // que la clave no quede a la vista
+  var k = (m && m[1]) || store('key');
+  if (k) login(k); else $('gate').classList.remove('hidden');
+  $('key').addEventListener('keydown', function(e){ if (e.key === 'Enter') login($('key').value.trim()); });
+})();
+
+function login(k){
+  KEY = k;
+  api('adminGetData', KEY).then(function(d){
+    store('key', KEY);
+    $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
+    setData(d);
+  }).catch(function(e){
+    $('gate').classList.remove('hidden'); $('app').classList.add('hidden');
+    $('gateErr').textContent = e.message; $('gateErr').classList.remove('hidden');
+  });
+}
+function load(){ api('adminGetData', KEY).then(function(d){ setData(d); toast('Actualizado'); }).catch(function(e){ toast(e.message); }); }
+
+function activos(){ return D.pedidos.filter(function(p){ return p.estado !== 'Cancelado'; }); }
+
+function setData(d){
+  D = d;
+  $('tienda').textContent = 'Reparto · ' + D.tienda;
+  $('linkForm').href = D.url;
+  // fechas: próximas + cualquier fecha con algo sin cerrar
+  var set = {};
+  D.fechas.forEach(function(f){ set[f.iso] = f.label; });
+  activos().forEach(function(p){ if (!(p.entregado && p.pagado) && p.entrega && !set[p.entrega]) set[p.entrega] = labelDe(p.entrega); });
+  var isos = Object.keys(set).sort();
+  if (!FECHA || !set[FECHA]){
+    FECHA = isos.filter(function(i){ return i >= D.hoy && activos().some(function(p){ return p.entrega === i; }); })[0] || (D.fechas[0] && D.fechas[0].iso) || isos[0];
+  }
+  $('chips').innerHTML = isos.map(function(i){
+    var n = activos().filter(function(p){ return p.entrega === i && !p.entregado; }).length;
+    return '<button class="chip' + (i === FECHA ? ' sel' : '') + '" data-f="' + i + '">' + esc(set[i]) + (i < D.hoy ? ' ⚠' : '') + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
+  }).join('');
+  [].forEach.call($('chips').children, function(b){ b.onclick = function(){ FECHA = b.getAttribute('data-f'); setData(D); }; });
+  render();
+}
+
+function labelDe(iso){
+  var p = iso.split('-').map(Number); if (p.length < 3 || !p[0]) return iso;
+  var d = new Date(Date.UTC(p[0], p[1]-1, p[2]));
+  return ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getUTCDay()] + ' ' + d.getUTCDate() + '/' + (d.getUTCMonth()+1);
+}
+
+function render(){
+  var del = D.pedidos.filter(function(p){ return p.entrega === FECHA; });
+  var act = del.filter(function(p){ return p.estado !== 'Cancelado'; });
+  var sum = function(arr, k){ return arr.reduce(function(a, p){ return a + (k === 1 ? 1 : p[k]); }, 0); };
+  var cobrado = sum(act.filter(function(p){ return p.pagado; }), 'total');
+  $('kpis').innerHTML =
+    kpi('Pedidos', act.length + ' <span style="font-size:13px;color:var(--muted)">(' + act.filter(function(p){return p.entregado;}).length + ' entregados)</span>') +
+    kpi('Paquetes', sum(act, 'unidades')) +
+    kpi('Cobrado', money(cobrado) + '<span style="display:block;font-size:12px;color:var(--warn);font-weight:600">' + (sum(act,'total') - cobrado ? 'falta ' + money(sum(act,'total') - cobrado) : '') + '</span>') +
+    kpi('Ganancia', money(sum(act, 'ganancia')));
+
+  // lista de carga
+  var cnt = {};
+  act.filter(function(p){ return !p.entregado; }).forEach(function(p){ (p.items || []).forEach(function(it){ cnt[it.id] = (cnt[it.id] || 0) + it.qty; }); });
+  var names = {}; D.productos.forEach(function(p){ names[p.id] = p.linea + ' · ' + p.sabor; });
+  var ids = Object.keys(cnt);
+  $('pick').innerHTML = ids.length ? ids.map(function(id){ return '<div>' + esc(names[id] || id) + '</div><div class="q">' + cnt[id] + '</div>'; }).join('') +
+    '<div style="font-weight:700">Total</div><div class="q">' + ids.reduce(function(a, i){ return a + cnt[i]; }, 0) + '</div>'
+    : '<div class="empty" style="grid-column:1/-1">Nada pendiente de entregar este día</div><div></div>';
+
+  // por zona, en orden de ruta
+  var zonas = D.zonas.map(function(z){ return z.nombre; });
+  del.forEach(function(p){ if (zonas.indexOf(p.zona) === -1) zonas.push(p.zona); });
+  var html = zonas.map(function(z){
+    var ps = del.filter(function(p){ return p.zona === z; });
+    if (!ps.length) return '';
+    ps.sort(function(a, b){ return (a.entregado - b.entregado) || (a.estado === 'Cancelado') - (b.estado === 'Cancelado'); });
+    var u = ps.filter(function(p){ return p.estado !== 'Cancelado'; }).reduce(function(a, p){ return a + p.unidades; }, 0);
+    return '<div class="zona"><h3>📍 ' + esc(z) + '</h3><span>' + ps.length + ' pedidos · ' + u + ' paq.</span></div>' + ps.map(card).join('');
+  }).join('');
+  $('lista').innerHTML = html || '<div class="empty">No hay pedidos para ' + esc(labelDe(FECHA)) + ' todavía.</div>';
+
+  // difusión
+  var dias = D.fechas.slice(0, 2).map(function(f){ return f.label; }).join(' y ');
+  $('difusion').value = '🥩 *Beef jerky El Cruce* — carne 100% argentina, alta en proteína\n\n' +
+    '🚚 Esta semana entrego ' + (dias || 'martes y jueves') + ' en ' + listaY(D.zonas.map(function(z){ return z.nombre; })) + '.\n\n' +
+    '👉 Pedí acá en 1 minuto: ' + D.url + '\n\n' +
+    'Sabores: Tradicional, Ahumado, Picante, Chimi y Nativo Americano 🔥';
+
+  // alertas de stock
+  var act = D.productos.filter(function(p){ return p.activo; });
+  var alertas = act.filter(function(p){ return p.nivel === 'agotado' || p.nivel === 'bajo'; });
+  var sinStock = act.length && act.every(function(p){ return !p.comprado; });
+  $('alertas').innerHTML = sinStock
+    ? '<div class="alerta agotado">📦 No hay stock cargado: en la página todo aparece AGOTADO y nadie puede pedir. Cargalo abajo de todo, en "Cargar compra de mercadería".</div>'
+    : alertas.map(function(p){
+        return '<div class="alerta ' + p.nivel + '">' + (p.nivel === 'agotado' ? '🔴 ' + esc(p.sabor) + ' agotado: no se puede pedir hasta que repongas.'
+          : '🟡 Queda poco ' + esc(p.sabor) + ': ' + p.stock + ' paquetes' + (p.dias != null ? ' (~' + p.dias + ' días al ritmo actual)' : '') + '.') + '</div>';
+      }).join('');
+
+  // stock
+  var NV = {ok:'OK', bajo:'Reponer', agotado:'Agotado'};
+  $('stock').innerHTML = '<table class="st"><tr><th>Sabor</th><th>Comprados</th><th>Vendidos</th><th>Quedan</th><th></th></tr>' +
+    act.map(function(p){
+      return '<tr><td>' + esc(p.sabor) + '</td><td>' + p.comprado + '</td><td>' + p.vendido + '</td><td><b>' + (p.stock == null ? '—' : Math.max(0, p.stock)) + '</b></td>' +
+        '<td>' + (D.controlStock ? '<span class="lv ' + p.nivel + '">' + NV[p.nivel] + '</span>' : '') + '</td></tr>';
+    }).join('') + '</table>';
+
+  // formulario de compra
+  if (!$('compraForm').children.length){
+    $('compraForm').innerHTML = act.map(function(p){
+      return '<div class="crow"><label for="cq_' + p.id + '">' + esc(p.sabor) + '</label><input id="cq_' + p.id + '" type="number" min="0" inputmode="numeric" placeholder="0"></div>';
+    }).join('');
+  }
+
+  // acumulados
+  var all = activos();
+  var deben = all.filter(function(p){ return p.entregado && !p.pagado; });
+  $('totales').innerHTML = kpi('Pedidos', all.length) + kpi('Paquetes', sum(all, 'unidades')) + kpi('Facturado', money(sum(all, 'total'))) + kpi('Ganancia', money(sum(all, 'ganancia')));
+  $('deudores').innerHTML = deben.length ? '<h2>Entregados sin cobrar</h2>' + deben.map(card).join('') : '';
+}
+
+function listaY(a){ return a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a.join(''); }
+function kpi(t, v){ return '<div class="kpi"><small>' + t + '</small><b>' + v + '</b></div>'; }
+
+function waNum(t){
+  var d = String(t).replace(/\D/g, '');
+  if (d.indexOf('54') === 0) return d.indexOf('549') === 0 ? d : '549' + d.slice(2);
+  d = d.replace(/^0/, '');
+  if (d.length === 12 && d.slice(2, 4) === '15') d = d.slice(0, 2) + d.slice(4); // 11 15 xxxx xxxx
+  return '549' + d;
+}
+
+function card(p){
+  var cls = p.estado === 'Cancelado' ? ' cancel' : (p.entregado && p.pagado ? ' done' : '');
+  var msg = 'Hola ' + p.cliente.split(' ')[0] + '! Soy de El Cruce Jerky 🥩 ' +
+    (p.entregado ? 'Te recuerdo el pago de tu pedido ' + p.id + ': ' + money(p.total) + (D.alias ? ' al alias ' + D.alias : '') + '. ¡Gracias!'
+                 : 'Estoy llegando con tu pedido ' + p.id + ' (' + p.detalle + '). Total ' + money(p.total) + (p.pagado ? ' (ya pagado ✅)' : ' · ' + p.pago) + '.');
+  return '<div class="ped' + cls + '">' +
+    '<div class="top"><div><div class="who">' + esc(p.cliente) + '</div><div class="meta">' + esc(p.id) + ' · ' + esc(p.direccion) + ' · ' + esc(p.telefono) + (FECHA !== p.entrega ? ' · ' + esc(labelDe(p.entrega)) : '') + '</div></div>' +
+    '<div class="tot">' + money(p.total) + '<div class="meta" style="font-weight:400">' + esc(p.pago) + '</div></div></div>' +
+    '<div class="items">' + esc(p.detalle) + '</div>' +
+    (p.notas ? '<div class="nota">📝 ' + esc(p.notas) + '</div>' : '') +
+    (p.estado === 'Cancelado'
+      ? '<div class="acts"><button class="a" onclick="upd(\'' + p.id + '\',\'reactivar\')">Reactivar</button></div>'
+      : '<div class="acts">' +
+        '<button class="a ' + (p.pagado ? 'on' : 'off-pay') + '" onclick="upd(\'' + p.id + '\',\'pagado\',' + !p.pagado + ')">' + (p.pagado ? '✓ Pagado' : '$ Sin pagar') + '</button>' +
+        '<button class="a ' + (p.entregado ? 'on' : '') + '" onclick="upd(\'' + p.id + '\',\'entregado\',' + !p.entregado + ')">' + (p.entregado ? '✓ Entregado' : 'Entregar') + '</button>' +
+        '<a class="a wa" target="_blank" rel="noopener" href="https://wa.me/' + waNum(p.telefono) + '?text=' + encodeURIComponent(msg) + '">WhatsApp</a>' +
+        '<button class="a x" onclick="upd(\'' + p.id + '\',\'cancelar\')">Cancelar</button></div>') +
+    '</div>';
+}
+
+function upd(id, campo, valor){
+  if (campo === 'cancelar' && !confirm('¿Cancelar el pedido ' + id + '? Esos paquetes vuelven al stock.')) return;
+  var p = D.pedidos.filter(function(x){ return x.id === id; })[0];
+  if (campo === 'pagado') p.pagado = valor;
+  if (campo === 'entregado') p.entregado = valor;
+  if (campo === 'cancelar') p.estado = 'Cancelado';
+  if (campo === 'reactivar') p.estado = 'Pendiente';
+  setData(D);
+  api('adminUpdate', KEY, id, campo, valor)
+    .then(function(){ if (campo === 'cancelar' || campo === 'reactivar') load(); })
+    .catch(function(e){ toast('No se guardó: ' + e.message); load(); });
+}
+
+function cargarCompra(){
+  var items = D.productos.filter(function(p){ return p.activo; }).map(function(p){
+    return {id:p.id, qty:parseInt(($('cq_' + p.id) || {}).value, 10) || 0};
+  }).filter(function(x){ return x.qty > 0; });
+  if (!items.length) return toast('Poné cuántos paquetes entraron de al menos un sabor');
+  var resumen = items.map(function(x){ return x.qty + ' ' + D.productos.filter(function(p){ return p.id === x.id; })[0].sabor; }).join(', ');
+  if (!confirm('¿Cargar esta compra?\n\n' + resumen)) return;
+  var b = $('compraBtn'); b.disabled = true; b.textContent = 'Cargando…';
+  api('adminRegistrarCompra', KEY, items, $('compraCosto').value).then(function(){
+    items.forEach(function(x){ $('cq_' + x.id).value = ''; });
+    toast('Compra cargada ✓'); load();
+  }).catch(function(e){ toast(e.message); }).then(function(){ b.disabled = false; b.textContent = 'Cargar compra'; });
+}
+
+function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('show'); }, 2200); }
+function copy(txt){
+  var ok = function(){ toast('Copiado ✓'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb();
+  function fb(){ var t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); ok(); }catch(e){} t.remove(); }
+}
+</script>
+</body>
+</html>

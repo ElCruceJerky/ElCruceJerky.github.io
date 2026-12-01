@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "El Cruce Jerky · Pedidos",
+  "short_name": "Jerky",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f9",
+  "theme_color": "#0f2a44",
+  "icons": [
+    {
+      "src": "icono-cliente-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icono-cliente-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
